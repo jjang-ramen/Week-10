@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Digital Instrument!</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			background: rgb(18, 17, 15);
+			color: rgb(235, 230, 218);
+			font-family: Georgia, serif;
+			overflow: hidden;
+			height: 100vh;
+			position: relative;
+			cursor: crosshair;
+		}
+
+		.title-box {
+			position: absolute;
+			top: 30px;
+			left: 30px;
+			transform: rotate(-4deg);
+		}
+
+		.title-box h1 {
+			font-size: 42px;
+			font-weight: normal;
+			letter-spacing: -1px;
+			line-height: 0.9;
+		}
+
+		.note {
+			position: absolute;
+			font-size: 15px;
+			opacity: 0.75;
+			padding: 8px 10px;
+			border: 1px solid rgba(255,255,255,0.2);
+			background: rgba(255,255,255,0.03);
+		}
+
+		.note1 {
+			top: 110px;
+			left: 55px;
+			transform: rotate(2deg);
+		}
+
+		.note2 {
+			top: 80px;
+			right: 40px;
+			transform: rotate(-5deg);
+		}
+
+		.note3 {
+			bottom: 85px;
+			right: 70px;
+			transform: rotate(4deg);
+		}
+
+		.readout {
+			position: absolute;
+			left: 30px;
+			bottom: 30px;
+			font-size: 16px;
+			opacity: 0.7;
+			border-top: 1px solid rgba(255,255,255,0.2);
+			padding-top: 10px;
+			min-width: 180px;
+		}
+
+		.little-note {
+			position: absolute;
+			width: 40px;
+			height: 40px;
+			border-radius: 100%;
+			background: rgba(255, 245, 210, 0.18);
+			border: 1px solid rgba(255, 245, 210, 0.5);
+			transform: translate(-50%, -50%);
+			animation: floataway 1.4s forwards;
+			pointer-events: none;
+		}
+
+		@keyframes floataway {
+			0% {
+				opacity: 1;
+				transform: translate(-50%, -50%) scale(0.3);
+			}
+
+			60% {
+				opacity: 0.5;
+			}
+
+			100% {
+				opacity: 0;
+				transform: translate(-50%, -80%) scale(3.5);
+			}
+		}
+	</style>
+
+	<script src="https://unpkg.com/tone"></script>
+</head>
+<body>
+
+	<div class="title-box">
+		<h1>small<br>pond thing</h1>
+	</div>
+
+	<p class="note note1">click anywhere</p>
+	<p class="note note2">higher = lighter</p>
+	<p class="note note3">lower = heavier</p>
+
+	<div class="readout">
+		last note: <span id="lastNote">none yet</span>
+	</div>
+
+	<script>
+		let notes = ["C3", "D3", "F3", "G3", "A3", "C4", "D4", "F4"];
+
+		let synth = new Tone.Synth().toDestination();
+
+		let lastNote = document.getElementById("lastNote");
+
+		document.addEventListener("click", async function(e) {
+			await Tone.start();
+
+			let y = e.clientY;
+
+			let noteNumber = Math.floor((y / window.innerHeight) * notes.length);
+			noteNumber = notes.length - 1 - noteNumber;
+
+			if (noteNumber < 0) {
+				noteNumber = 0;
+			}
+
+			if (noteNumber > notes.length - 1) {
+				noteNumber = notes.length - 1;
+			}
+
+			let note = notes[noteNumber];
+
+			synth.triggerAttackRelease(note, "8n");
+			lastNote.textContent = note;
+
+			makeCircle(e.clientX, e.clientY);
+		});
+
+		function makeCircle(x, y) {
+			let circle = document.createElement("div");
+			circle.classList.add("little-note");
+
+			circle.style.left = x + "px";
+			circle.style.top = y + "px";
+
+			document.body.appendChild(circle);
+
+			setTimeout(function() {
+				circle.remove();
+			}, 1400);
+		}
+	</script>
+
+</body>
+</html>
